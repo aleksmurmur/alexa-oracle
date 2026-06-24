@@ -1,0 +1,10 @@
+# Runtime
+ask-sdk-core>=1.19,<2
+ask-sdk-webservice-support>=1.4,<2
+flask>=3.0,<4
+httpx>=0.27,<1
+gunicorn>=21,<24
+
+# Dev / tests
+pytest>=8,<9
+pytest-httpx>=0.30

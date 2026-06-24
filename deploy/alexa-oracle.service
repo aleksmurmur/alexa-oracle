@@ -1,0 +1,18 @@
+# systemd unit for the Oracle Alexa backend (deploy on the Pi, behind Caddy on the prosloyka).
+# Place at /etc/systemd/system/alexa-oracle.service, then: systemctl enable --now alexa-oracle
+# NOTE: not yet deployed — domain + API keys pending. See README.
+[Unit]
+Description=Alexa Oracle skill backend (gunicorn)
+After=network-online.target wg-quick@wg0.service
+Wants=network-online.target
+
+[Service]
+# Adjust paths/user to wherever the repo is checked out on the Pi.
+WorkingDirectory=/opt/alexa-oracle
+EnvironmentFile=/opt/alexa-oracle/.env
+ExecStart=/opt/alexa-oracle/.venv/bin/gunicorn --workers 2 --bind 10.0.0.6:8130 app.web:app
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
