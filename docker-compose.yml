@@ -1,0 +1,22 @@
+name: alexa-oracle
+
+services:
+  oracle:
+    build: .
+    image: alexa-oracle:latest
+    container_name: alexa-oracle
+    restart: unless-stopped
+    env_file: .env
+    # Bind to localhost by default; in prod set ORACLE_BIND=10.0.0.6 (tunnel IP, behind
+    # Caddy on the prosloyka) like the Matrix stack. Never expose 8130 publicly.
+    ports:
+      - "${ORACLE_BIND:-127.0.0.1}:8130:8130"
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8130/healthz').read()==b'ok' else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s

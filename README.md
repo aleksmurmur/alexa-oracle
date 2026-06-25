@@ -17,19 +17,33 @@ app/
   web.py       # thin Flask layer: POST /alexa (+ /healthz), signature verification
 skill/
   interaction-model.json   # Alexa interaction model (invocation: "the oracle")
+Dockerfile                 # runtime image (python:3.13-slim, non-root, gunicorn)
+docker-compose.yml         # run: env_file .env, bind ${ORACLE_BIND}:8130, healthcheck
 deploy/
-  alexa-oracle.service     # systemd unit (Pi)
+  alexa-oracle.service     # systemd unit (bare gunicorn — alternative to Docker)
   caddy-snippet.md         # Caddy vhost (prosloyka edge)
 tests/                     # pytest; real dispatch + fallback, only LLM HTTP mocked
 ```
 
+`requirements.txt` is **runtime only** (what the image installs); dev/test deps are in
+`requirements-dev.txt`.
+
 ## Local dev / tests (no keys, no deploy needed)
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 pytest                       # 18 tests, all green
 # run locally without Amazon signature verification:
 ORACLE_VERIFY_REQUESTS=false flask --app app.web run -p 8130
+```
+
+## Docker
+```bash
+docker compose build
+ORACLE_VERIFY_REQUESTS=false docker run --rm -p 127.0.0.1:8130:8130 \
+  -e ORACLE_VERIFY_REQUESTS=false alexa-oracle:latest   # smoke: curl /healthz -> ok
+# real run: fill .env, then
+docker compose up -d
 ```
 The tests mock the LLM HTTP calls; they exercise the real skill dispatch, the
 Gemini→Groq fallback, multi-turn context, and graceful error handling.
@@ -41,9 +55,10 @@ The code + tests are done. A **real run** still needs (deliberately not done yet
    - Gemini: <https://aistudio.google.com/apikey>
    - Groq: <https://console.groq.com/keys>
    - Copy `.env.example` -> `.env`, fill `GEMINI_API_KEY` / `GROQ_API_KEY`.
-2. **Deploy on the Pi** (behind Caddy on the prosloyka, like Matrix/HA):
-   - `python -m venv .venv && .venv/bin/pip install -r requirements.txt`
-   - put `.env` next to it, install `deploy/alexa-oracle.service` (gunicorn on `10.0.0.6:8130`).
+2. **Deploy on the Pi** (Docker, behind Caddy on the prosloyka, like Matrix/HA):
+   - put `.env` next to `docker-compose.yml`; set `ORACLE_BIND=10.0.0.6` (tunnel IP).
+   - `docker compose up -d` (the container is gunicorn on `10.0.0.6:8130`, non-root, mem-capped).
+   - (Alternative without Docker: `deploy/alexa-oracle.service` bare gunicorn.)
    - DNS: `alexa-oracle` A -> `5.42.101.223`; add the vhost from `deploy/caddy-snippet.md`
      to the `edge` role (Let's Encrypt; path-allowlist: only `/alexa` + `/healthz`).
 3. **Create the Alexa skill** (developer.amazon.com, Alexa Skills Kit):
