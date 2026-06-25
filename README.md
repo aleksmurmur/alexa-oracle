@@ -48,6 +48,20 @@ docker compose up -d
 The tests mock the LLM HTTP calls; they exercise the real skill dispatch, the
 Gemini→Groq fallback, multi-turn context, and graceful error handling.
 
+## Try how it answers (local, one free key, no Alexa/domain/deploy)
+1. Get a free Gemini key (1 min, no card): <https://aistudio.google.com/apikey>.
+2. Run the app with the key:
+   ```bash
+   docker run --rm -p 127.0.0.1:8130:8130 \
+     -e ORACLE_VERIFY_REQUESTS=false -e GEMINI_API_KEY=YOUR_KEY alexa-oracle:latest
+   ```
+3. Talk to it from the terminal (real Alexa-shaped requests, multi-turn):
+   ```bash
+   python3 scripts/ask.py                       # interactive
+   python3 scripts/ask.py "why is the sky blue" # one-shot
+   ```
+   Without a key you get "Sorry, I couldn't reach my brain" — that still proves the wiring.
+
 ## Status / what's pending (needs your action)
 The code + tests are done. A **real run** still needs (deliberately not done yet):
 
