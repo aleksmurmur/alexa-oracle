@@ -40,12 +40,19 @@ def _call_gemini(question: str, history: History) -> str:
     payload = {
         "system_instruction": {"parts": [{"text": Config.SYSTEM_PROMPT}]},
         "contents": contents,
-        "generationConfig": {"maxOutputTokens": Config.MAX_TOKENS},
+        "generationConfig": {
+            "maxOutputTokens": Config.MAX_TOKENS,
+            # Disable "thinking": flash models otherwise spend the token budget on
+            # internal reasoning (truncated answers) and take 10s+ — too slow for voice.
+            "thinkingConfig": {"thinkingBudget": 0},
+        },
     }
     url = GEMINI_URL.format(model=Config.GEMINI_MODEL)
     resp = httpx.post(
         url,
-        params={"key": Config.GEMINI_API_KEY},
+        # Key in a header, NOT the URL query: httpx logs request URLs, so a key in the
+        # query string would leak into logs on every call.
+        headers={"x-goog-api-key": Config.GEMINI_API_KEY},
         json=payload,
         timeout=Config.LLM_TIMEOUT,
     )

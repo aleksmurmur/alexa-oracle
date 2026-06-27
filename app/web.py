@@ -16,6 +16,8 @@ from .handlers import skill
 from .config import Config
 
 logging.basicConfig(level=logging.INFO)
+# httpx logs the full request URL at INFO — keep it quiet so no key/PII lands in logs.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 app = Flask(__name__)
 
