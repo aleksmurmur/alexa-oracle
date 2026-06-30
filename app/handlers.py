@@ -24,20 +24,6 @@ log = logging.getLogger("oracle.handlers")
 ASK_INTENT = "AskOracleIntent"
 QUERY_SLOT = "query"
 
-# AMAZON.SearchQuery needs exactly one carrier word before the slot, and that word is
-# stripped from the captured value. To keep the meaning ("who X" vs "why X"), we use one
-# intent per leading word (each with a single-word sample like "who {query}") and glue the
-# word back here from the intent name. ASK_INTENT uses real carriers (ask/tell me/...), so
-# its query is passed through as-is (empty prefix).
-LEAD_WORDS = {
-    "WhoIntent": "who", "WhatIntent": "what", "WhyIntent": "why", "HowIntent": "how",
-    "WhenIntent": "when", "WhereIntent": "where", "WhichIntent": "which", "WhoseIntent": "whose",
-    "IsIntent": "is", "AreIntent": "are", "WasIntent": "was", "CanIntent": "can",
-    "CouldIntent": "could", "DoIntent": "do", "DoesIntent": "does", "DidIntent": "did",
-    "ShouldIntent": "should", "WouldIntent": "would", "WillIntent": "will",
-}
-QUESTION_INTENTS = {ASK_INTENT: "", **LEAD_WORDS}
-
 WELCOME = "Oracle here. Ask me anything."
 WELCOME_REPROMPT = "What would you like to ask?"
 HELP = "Ask me any question, for example: ask the oracle why the sky is blue. What is your question?"
@@ -70,23 +56,17 @@ class LaunchRequestHandler(AbstractRequestHandler):
         )
 
 
-class QuestionIntentHandler(AbstractRequestHandler):
+class AskOracleIntentHandler(AbstractRequestHandler):
     def can_handle(self, handler_input: HandlerInput) -> bool:
-        if not is_request_type("IntentRequest")(handler_input):
-            return False
-        intent = handler_input.request_envelope.request.intent
-        return bool(intent) and intent.name in QUESTION_INTENTS
+        return is_intent_name(ASK_INTENT)(handler_input)
 
     def handle(self, handler_input: HandlerInput) -> Response:
+        query = None
         intent = handler_input.request_envelope.request.intent
-        prefix = QUESTION_INTENTS.get(intent.name, "")
-        slot_val = ""
-        if intent.slots and QUERY_SLOT in intent.slots:
-            slot_val = intent.slots[QUERY_SLOT].value or ""
-        # Glue the stripped leading word back onto the captured query.
-        query = (prefix + " " + slot_val).strip()
-        if not query:
-            log.info("Question(%s): empty query slot", intent.name)
+        if intent and intent.slots and QUERY_SLOT in intent.slots:
+            query = intent.slots[QUERY_SLOT].value
+        if not query or not query.strip():
+            log.info("AskOracle: empty query slot")
             return handler_input.response_builder.speak(NO_QUERY).ask(WELCOME_REPROMPT).response
 
         history = _get_history(handler_input)
@@ -97,7 +77,7 @@ class QuestionIntentHandler(AbstractRequestHandler):
             log.warning("AskOracle: LLM unavailable after %.1fs: %s", time.monotonic() - t0, e)
             # Keep the session open so the user can retry; don't poison history.
             return handler_input.response_builder.speak(LLM_DOWN).ask(REPROMPT).response
-        log.info("Question q=%r (%.1fs) a=%r", query, time.monotonic() - t0, answer[:160])
+        log.info("AskOracle q=%r (%.1fs) a=%r", query, time.monotonic() - t0, answer[:160])
 
         history = history + [
             {"role": "user", "text": query},
@@ -159,7 +139,7 @@ def build_skill():
     if Config.SKILL_ID:
         sb.skill_id = Config.SKILL_ID
     sb.add_request_handler(LaunchRequestHandler())
-    sb.add_request_handler(QuestionIntentHandler())
+    sb.add_request_handler(AskOracleIntentHandler())
     sb.add_request_handler(HelpIntentHandler())
     sb.add_request_handler(CancelOrStopIntentHandler())
     sb.add_request_handler(FallbackIntentHandler())

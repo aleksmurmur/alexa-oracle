@@ -12,29 +12,16 @@
           "name": "AskOracleIntent",
           "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ],
           "samples": [
-            "ask {query}", "tell me {query}", "tell me about {query}",
-            "explain {query}", "about {query}", "i want to know {query}"
+            "ask {query}",
+            "tell me {query}",
+            "tell me about {query}",
+            "explain {query}",
+            "look up {query}",
+            "search for {query}",
+            "i want to know {query}",
+            "question {query}"
           ]
-        },
-        { "name": "WhoIntent",    "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "who {query}" ] },
-        { "name": "WhatIntent",   "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "what {query}" ] },
-        { "name": "WhyIntent",    "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "why {query}" ] },
-        { "name": "HowIntent",    "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "how {query}" ] },
-        { "name": "WhenIntent",   "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "when {query}" ] },
-        { "name": "WhereIntent",  "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "where {query}" ] },
-        { "name": "WhichIntent",  "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "which {query}" ] },
-        { "name": "WhoseIntent",  "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "whose {query}" ] },
-        { "name": "IsIntent",     "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "is {query}" ] },
-        { "name": "AreIntent",    "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "are {query}" ] },
-        { "name": "WasIntent",    "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "was {query}" ] },
-        { "name": "CanIntent",    "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "can {query}" ] },
-        { "name": "CouldIntent",  "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "could {query}" ] },
-        { "name": "DoIntent",     "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "do {query}" ] },
-        { "name": "DoesIntent",   "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "does {query}" ] },
-        { "name": "DidIntent",    "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "did {query}" ] },
-        { "name": "ShouldIntent", "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "should {query}" ] },
-        { "name": "WouldIntent",  "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "would {query}" ] },
-        { "name": "WillIntent",   "slots": [ { "name": "query", "type": "AMAZON.SearchQuery" } ], "samples": [ "will {query}" ] }
+        }
       ],
       "types": []
     }
