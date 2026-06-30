@@ -44,10 +44,14 @@ def alexa() -> FlaskResponse:
         log.info("alexa request: type=%s intent=%s", req.get("type"), (req.get("intent") or {}).get("name"))
     except Exception:  # noqa: BLE001 - logging must never break the request
         pass
-    response = _webservice_handler.verify_request_and_dispatch(
-        http_request_headers=request.headers,
-        http_request_body=body,
-    )
+    try:
+        response = _webservice_handler.verify_request_and_dispatch(
+            http_request_headers=request.headers,
+            http_request_body=body,
+        )
+    except Exception:  # noqa: BLE001 - log the real cause instead of a bare 500
+        log.exception("alexa verify/dispatch failed")
+        return FlaskResponse("bad request", status=400)
     # The SDK returns the serialized response as a dict; serialize to JSON for the HTTP body.
     if isinstance(response, (str, bytes)):
         return FlaskResponse(response, mimetype="application/json")
