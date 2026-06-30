@@ -8,6 +8,7 @@ All user-facing text is English (Alexa has no Russian locale).
 from __future__ import annotations
 
 import logging
+import time
 
 from ask_sdk_core.skill_builder import SkillBuilder
 from ask_sdk_core.dispatch_components import AbstractRequestHandler, AbstractExceptionHandler
@@ -65,15 +66,18 @@ class AskOracleIntentHandler(AbstractRequestHandler):
         if intent and intent.slots and QUERY_SLOT in intent.slots:
             query = intent.slots[QUERY_SLOT].value
         if not query or not query.strip():
+            log.info("AskOracle: empty query slot")
             return handler_input.response_builder.speak(NO_QUERY).ask(WELCOME_REPROMPT).response
 
         history = _get_history(handler_input)
+        t0 = time.monotonic()
         try:
             answer = llm.ask(query, history)
         except llm.LLMError as e:
-            log.warning("oracle: LLM unavailable: %s", e)
+            log.warning("AskOracle: LLM unavailable after %.1fs: %s", time.monotonic() - t0, e)
             # Keep the session open so the user can retry; don't poison history.
             return handler_input.response_builder.speak(LLM_DOWN).ask(REPROMPT).response
+        log.info("AskOracle q=%r (%.1fs) a=%r", query, time.monotonic() - t0, answer[:160])
 
         history = history + [
             {"role": "user", "text": query},

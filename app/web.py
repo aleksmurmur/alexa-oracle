@@ -7,6 +7,7 @@ ORACLE_VERIFY_REQUESTS=false for local testing only.
 """
 from __future__ import annotations
 
+import json
 import logging
 
 from flask import Flask, request, jsonify, Response as FlaskResponse
@@ -18,6 +19,7 @@ from .config import Config
 logging.basicConfig(level=logging.INFO)
 # httpx logs the full request URL at INFO — keep it quiet so no key/PII lands in logs.
 logging.getLogger("httpx").setLevel(logging.WARNING)
+log = logging.getLogger("oracle.web")
 
 app = Flask(__name__)
 
@@ -35,9 +37,16 @@ def healthz() -> FlaskResponse:
 
 @app.post("/alexa")
 def alexa() -> FlaskResponse:
+    body = request.get_data(as_text=True)
+    # Log every incoming request (type + intent) so we can see what Alexa actually routes to us.
+    try:
+        req = (json.loads(body) or {}).get("request", {})
+        log.info("alexa request: type=%s intent=%s", req.get("type"), (req.get("intent") or {}).get("name"))
+    except Exception:  # noqa: BLE001 - logging must never break the request
+        pass
     response = _webservice_handler.verify_request_and_dispatch(
         http_request_headers=request.headers,
-        http_request_body=request.get_data(as_text=True),
+        http_request_body=body,
     )
     # The SDK returns the serialized response as a dict; serialize to JSON for the HTTP body.
     if isinstance(response, (str, bytes)):

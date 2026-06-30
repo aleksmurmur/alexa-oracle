@@ -21,4 +21,4 @@ USER oracle
 EXPOSE 8130
 
 # 2 workers is plenty for Alexa's serial, low-QPS traffic on a Pi.
-CMD ["gunicorn", "--workers", "2", "--bind", "0.0.0.0:8130", "--timeout", "30", "app.web:app"]
+CMD ["gunicorn", "--workers", "2", "--bind", "0.0.0.0:8130", "--timeout", "30", "--access-logfile", "-", "app.web:app"]
